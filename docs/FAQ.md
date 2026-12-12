@@ -110,6 +110,14 @@ aprs.fi 这个字段**只认报文的 TOCALL（目的地址）**，拿它去查�
   并自动回 `ack{序号`
 - **看**：点「收件箱」按钮，下面会显示最近 12 条收到的消息 + 未确认的发件
 
+### Q：这个软件自己的台站（APRGQ）能被识别吗？
+
+1.9.2 起：**同款 App 之间可以** —— 本地设备库已补 `APRGQ → BH6RGQ 极光信标（app）`，
+看到别的极光信标台站会显示 `设备：BH6RGQ 极光信标`。
+
+**其他客户端（aprs.fi / APRSLocus）要认识 APRGQ，需要官方 TOCALL 分配**：
+按 `docs/tocall-request.txt` 的模板发申请，批准后同步上游 `tocalls.yaml` 即可。
+
 ### Q：能识别台站的厂商和型号吗（比如 Yaesu FT3D）？
 
 1.9.1 起接入官方设备库 [aprsorg/aprs-deviceid](https://github.com/aprsorg/aprs-deviceid)

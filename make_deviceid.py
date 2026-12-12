@@ -47,6 +47,14 @@ for e in entries:
     ]))
 
 dst = os.path.join(out_dir, 'tocalls.txt')
+
+# 本软件的 TOCALL：官方库尚未收录（APRGQ 分配申请见 docs/tocall-request.txt），
+# 先在本地补一条，让别人用同款 App 时能识别出「极光信标」。
+# 官方登记通过后从 tocalls.yaml 同步，这里就不会重复。
+if not any(r.startswith('APRGQ\t') for r in rows):
+    rows.append('APRGQ\tBH6RGQ\t极光信标\tapp')
+    rows.sort()
+
 io.open(dst, 'w', encoding='utf-8', newline='\n').write('\n'.join(rows) + '\n')
 classes = sorted(set(r.split('\t')[3] for r in rows if r.split('\t')[3]))
 print('entries:', len(rows), '->', dst)
