@@ -64,11 +64,13 @@ public final class NearbyQuery {
         public final long time;
         /** 国家/地区（呼号前缀判定）。 */
         public final String country;
-        /** 设备类型（符号/DTI/备注判定）。 */
+        /** 设备类型（官方设备库优先，其次符号/DTI/备注判定）。 */
         public final String kind;
+        /** 官方设备库识别结果：`厂商 型号`，未命中为空串。 */
+        public final String device;
 
         Station(String call, double lat, double lon, double km, String comment,
-                String country, String kind) {
+                String country, String kind, String device) {
             this.call = call;
             this.lat = lat;
             this.lon = lon;
@@ -77,6 +79,7 @@ public final class NearbyQuery {
             this.time = System.currentTimeMillis();
             this.country = country == null ? "其他" : country;
             this.kind = kind == null ? "电台" : kind;
+            this.device = device == null ? "" : device;
         }
     }
 
@@ -198,6 +201,7 @@ public final class NearbyQuery {
         try {
             MsgUi.fixCallsignPrefs(ctx);
             loadSymLabels(ctx);
+            DeviceId.load(ctx);
             String call = Prefs.INSTANCE.getCallsign(ctx);
             if (call == null) {
                 call = "";
@@ -305,8 +309,15 @@ public final class NearbyQuery {
             double km = haversine(refLat, refLon, pos.lat, pos.lon);
             String dest0 = destField.split(",")[0].split("-")[0];
             char dti = body.charAt(0);
+            String[] dev = DeviceId.lookup(dest0);
+            String device = "";
+            if (dev != null
+                    && !("Unknown".equals(dev[0]) && "Unknown".equals(dev[1]))) {
+                device = (dev[0] + " " + dev[1]).trim();
+            }
             return new Station(call, pos.lat, pos.lon, km, pos.comment,
-                    countryOf(call), kindOf(dti, pos.table, pos.sym, dest0, pos.comment));
+                    countryOf(call), kindOf(dti, pos.table, pos.sym, dest0, pos.comment, dev),
+                    device);
         } catch (Throwable t) {
             return null;
         }
@@ -675,16 +686,24 @@ public final class NearbyQuery {
     }
 
     /**
-     * 设备类型：优先看符号中文标签（symbol_labels 单一数据源），
-     * 再看 DTI / TOCALL / 备注。APRSLocus 的 FMO 协议靠备注特征识别。
+     * 设备类型：官方设备库（aprsorg/aprs-deviceid 的 TOCALL 类别）优先，
+     * 其次 FMO 备注特征 / 符号中文标签 / DTI / TOCALL 启发式。
      */
-    static String kindOf(char dti, String table, String sym, String destCall, String comment) {
+    static String kindOf(char dti, String table, String sym, String destCall,
+                         String comment, String[] dev) {
         try {
             if (comment != null && (comment.contains("APRSLocus") || comment.contains("FMO"))) {
                 return "FMO";
             }
             if (dti == ';') {
                 return "对象";
+            }
+            // 官方设备库（aprsorg/aprs-deviceid）命中 → 用官方类别
+            if (dev != null && dev.length > 2 && dev[2].length() > 0) {
+                String zh = DeviceId.classZh(dev[2]);
+                if (zh.length() > 0) {
+                    return zh;
+                }
             }
             String label = labelOf(table, sym);
             if (has(label, "气象", "雨", "雪")) {
@@ -825,8 +844,9 @@ public final class NearbyQuery {
             AlertDialog.Builder b = new AlertDialog.Builder(act);
             b.setTitle(st.call);
             b.setMessage(String.format(Locale.US,
-                    "国家：%s　类型：%s\n距离：%.1f km（%s）\n坐标：%.5f, %.5f\n备注：%s\n最后出现：%s",
+                    "国家：%s　类型：%s\n设备：%s\n距离：%.1f km（%s）\n坐标：%.5f, %.5f\n备注：%s\n最后出现：%s",
                     st.country, st.kind,
+                    st.device.length() == 0 ? "-" : st.device,
                     st.km,
                     bearing(beaconLat(), beaconLon(), st.lat, st.lon),
                     st.lat, st.lon,

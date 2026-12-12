@@ -57,5 +57,15 @@ APRS-IS 由全球业余无线电爱好者与志愿者共同维护，无隶属关
   http://www.aprs-is.net/
 
 ================================================================
+8. aprs-deviceid（官方设备识别库）
+================================================================
+项目    https://github.com/aprsorg/aprs-deviceid
+维护    Hessu, OH7LZB（为 aprs.fi 维护）
+许可    CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+说明    TOCALL → 厂商/型号/设备类别 索引（tocalls.yaml 480 条），
+        本项目由 make_deviceid.py 转换为 assets/deviceid/tocalls.txt
+        随包分发，用于台站设备识别；衍生数据同样以 CC BY-SA 2.0 提供。
+
+================================================================
 Apache License 2.0 全文见本仓库 LICENSE 文件。
 ================================================================

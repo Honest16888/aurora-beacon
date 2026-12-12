@@ -141,6 +141,8 @@ function renderAll() {
     if (s.k) tags.push(String(s.k).replace(/[<>&]/g, ''));
     var head = '<b>' + String(s.call || '?').replace(/[<>&]/g, '') + '</b>';
     if (tags.length) head += '<br>' + tags.join(' · ');
+    var dev = String(s.d || '').replace(/[<>&]/g, '');
+    if (dev) head += '<br>' + dev;
     L.marker(p, {icon: stIcon()})
       .addTo(stLayer)
       .bindPopup(head + (cmt ? '<br>' + cmt : ''));

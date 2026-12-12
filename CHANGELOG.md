@@ -9,6 +9,32 @@
 
 ---
 
+## [1.9.1] - 2026-11-12
+
+### 新增：接入官方设备识别库 aprsorg/aprs-deviceid（与 APRSLocus 同源）
+
+按报文**目的呼号（TOCALL）**识别 厂商 / 型号 / 设备类别：
+
+| 项 | 内容 |
+|---|---|
+| 数据 | `tocalls.yaml` 480 条、14 个官方类别（CC BY-SA 2.0，署名见 NOTICE） |
+| 打包 | `make_deviceid.py` 转成 `assets/deviceid/tocalls.txt`（约 20KB 随包分发） |
+| 查询 | `DeviceId.lookup()`：先精确，再按 `?` 通配（`AP4R??` 这类 100+ 模式） |
+| 类别中译 | 气象站/追踪器/小装置/车台/手台/手机应用/桌面软件/后台服务/网络服务/网络硬件/中继台/iGate/D-Star 电台/卫星台站 |
+
+**类型判定优先级**：FMO 备注特征 → 对象(DTI `;`) → **官方设备库类别** →
+符号标签启发式（气象/专业站/航空/船舶/移动/固定站）→ Mic-E → `APZ` → 电台。
+
+- 台站详情新增一行 `设备：Yaesu FT3D`（未命中或 `Unknown` 占位则显示 `-`）
+- 地图标记 popup 同步显示设备行
+- 通用 `APRS` 占位条目（vendor/model = `Unknown`、类别为空）不会显示成
+  "Unknown Unknown"，也不会抢在启发式之前判定类别
+
+实测样例：`AP1WWX→TAPR T-238+ 气象站`、`APZ18→IW3FQG UIdigi 中继台`、
+`AP4RXX→APRS4R 桌面软件`（通配）、`AP3VSS→SP3VSS 手机应用`、`APRS→回退启发式`。
+
+---
+
 ## [1.9.0] - 2026-11-27
 
 ### 新增：台站按「国家」与「设备类型」分类（参考 APRSLocus 的台站筛选）

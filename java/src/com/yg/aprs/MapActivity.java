@@ -329,6 +329,7 @@ public class MapActivity extends Activity {
                 o.put("cmt", st.comment == null ? "" : st.comment);
                 o.put("n", st.country);
                 o.put("k", st.kind);
+                o.put("d", st.device);
                 arr.put(o);
             }
             return arr.toString();
